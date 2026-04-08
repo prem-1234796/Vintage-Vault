@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vintage Vault | Two Millennia of History</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Fauna+One&family=Marcellus&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-gold: #996515;
+            --bg-top: #000000;
+            --bg-bottom: #1a1a1a;
+            --text-color: #f4ece1;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(212, 175, 55, 0.2);
+            --nav-bg: rgba(10, 10, 10, 0.95);
+        }
+
+        .light-mode {
+            --bg-top: #fcf9f2;
+            --bg-bottom: #d6d1c4;
+            --text-color: #1a1a1a;
+            --card-bg: rgba(0, 0, 0, 0.05);
+            --border-color: rgba(153, 101, 21, 0.3);
+            --nav-bg: rgba(252, 249, 242, 0.95);
+        }
+
+        body {
+            background: linear-gradient(to bottom, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            font-family: 'Fauna One', serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            transition: background 0.5s ease, color 0.5s ease;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("https://www.transparenttextures.com/patterns/art-deco.png");
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .moralana-font { font-family: 'Marcellus', serif; letter-spacing: 0.15em; text-transform: uppercase; }
+        h1, h2, h3, .deco-font { font-family: 'Cinzel', serif; letter-spacing: 0.05em; }
+
+        .gold-text {
+            background: linear-gradient(to bottom, #f9f295 0%, #e0aa3e 25%, #e0aa3e 50%, #b88a44 75%, #f9f295 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .btn-deco {
+            border: 1px solid var(--gold);
+            padding: 0.6rem 1.2rem;
+            background: transparent;
+            color: var(--gold);
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-deco:hover { background: var(--gold); color: #000; }
+
+        .era-card {
+            position: relative;
+            height: 350px; 
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--card-bg);
+        }
+        @media (min-width: 768px) { .era-card { height: 480px; } }
+        .era-card:hover { border-color: var(--gold); transform: translateY(-8px); }
+        .era-card img { transition: 1.5s ease; filter: grayscale(100%) brightness(0.3); width: 100%; height: 100%; object-fit: cover; }
+        .era-card:hover img { filter: grayscale(30%) brightness(0.5); transform: scale(1.1); }
+
+        .timeline-container {
+            border-left: 2px solid var(--dark-gold);
+            margin-left: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.35rem; top: 0.5rem;
+            width: 12px; height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .expand-content {
+            max-height: 1.5rem;
+            overflow: hidden;
+            transition: max-height 0.8s ease;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+        }
+        .expand-content.active { 
+            max-height: 2000px; 
+            -webkit-line-clamp: unset;
+        }
+
+        .read-more-btn {
+            color: var(--gold);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+            display: inline-block;
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s;
+        }
+        .read-more-btn:hover { border-color: var(--gold); }
+
+        .faq-item { border-bottom: 1px solid var(--border-color); }
+        .faq-trigger { cursor: pointer; display: flex; justify-content: space-between; padding: 1.5rem 0; width: 100%; text-align: left; gap: 1rem; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; color: #a1a1aa; font-size: 0.95rem; line-height: 1.6; }
+        .faq-item.active .faq-answer { max-height: 600px; padding-bottom: 1.5rem; }
+        .faq-icon { transition: transform 0.3s; color: var(--gold); }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .golden-box-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+            width: 100%;
+            position: relative;
+            margin: 3rem 0;
+            display: block;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="flex justify-between items-center p-4 md:px-10 border-b border-stone-800/50 sticky top-0 bg-[var(--nav-bg)] backdrop-blur-xl z-50">
+        <div class="text-xl md:text-2xl font-bold gold-text moralana-font cursor-pointer" onclick="showHome()">VINTAGE VAULT</div>
+        <div class="flex items-center space-x-3">
+            <button onclick="toggleTheme()" class="w-10 h-10 rounded-full border border-[--gold] flex items-center justify-center">
+                <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-11.314l.707.707m11.314 11.314l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+            </button>
+            <button class="btn-deco hidden sm:block" onclick="showHome()">Library</button>
+        </div>
+    </nav>
+
+    <!-- HOME -->
+    <section id="homeView" class="fade-in">
+        <div class="flex flex-col items-center py-12 md:py-24 px-6 text-center">
+            <div class="mb-6 flex items-center space-x-4">
+                <div class="h-[1px] w-12 bg-[--gold]"></div>
+                <span class="moralana-font gold-text text-xs tracking-[0.4em]">Est. 2024 • Global Archive</span>
+                <div class="h-[1px] w-12 bg-[--gold]"></div>
+            </div>
+            <h1 class="text-5xl md:text-9xl gold-text moralana-font mb-8">The Eternal <br>Chronicles</h1>
+            <p class="text-stone-400 max-w-3xl text-lg md:text-xl font-serif italic mb-8">
+                A grand survey of twelve centuries that defined the modern world, meticulously curated for the discerning historian.
+            </p>
+
+            <div class="max-w-7xl w-full">
+                <div class="golden-box-line"></div>
+            </div>
+            
+            <div id="portalGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full max-w-7xl px-2"></div>
+
+            <div class="max-w-7xl w-full">
+                <div class="golden-box-line"></div>
+            </div>
+
+            <!-- EXPANDED FAQ SECTION -->
+            <div class="w-full max-w-4xl mx-auto mt-16 text-left px-4 pb-20">
+                <h2 class="text-3xl gold-text mb-12 moralana-font text-center">Inquiry & Knowledge</h2>
+                <div class="space-y-2">
+                    <div class="faq-item">
+                        <button class="faq-trigger" onclick="toggleFaq(this)">
+                            <span class="text-xl font-serif">What defines a "Century" in this archive?</span>
+                            <span class="faq-icon text-2xl">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            We select centuries based on paradigm shifts in governance and social structure. These "Long Centuries" often spill over technical 100-year boundaries to maintain a cohesive cultural theme. History rarely fits into neat boxes, so we prioritize the "Zeitgeist" (spirit of the time) over rigid calendar dates.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-trigger" onclick="toggleFaq(this)">
+                            <span class="text-xl font-serif">How is the archival data verified?</span>
+                            <span class="faq-icon text-2xl">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            Our narratives are synthesized from primary sources, archaeological findings, and peer-reviewed historiographical studies. We focus on connecting socioeconomic pressures to the specific outcomes seen on our historical timeline to ensure a balanced perspective between "Great Man" history and systemic trends.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-trigger" onclick="toggleFaq(this)">
+                            <span class="text-xl font-serif">Why are some centuries omitted?</span>
+                            <span class="faq-icon text-2xl">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            This archive curates "Pivotal Centuries"—the eras that represent massive shifts in human trajectory. While every year contains history, we highlight periods of extreme discovery, collapse, or transformation to provide a clearer map of how the modern world was forged.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-trigger" onclick="toggleFaq(this)">
+                            <span class="text-xl font-serif">What is the significance of "The Crucible"?</span>
+                            <span class="faq-icon text-2xl">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            Conflict often acts as an accelerant for technological and social change. By categorizing wars and political struggles under "The Crucible," we examine how human society is reshaped under pressure, leading to the achievements that define subsequent eras.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-trigger" onclick="toggleFaq(this)">
+                            <span class="text-xl font-serif">Can I contribute to the archive?</span>
+                            <span class="faq-icon text-2xl">+</span>
+                        </button>
+                        <div class="faq-answer">
+                            The Vintage Vault is an evolving digital project. We are constantly reviewing archaeological breakthroughs—such as the recent LiDAR findings in Amazonian urbanism or new translations of Dead Sea scrolls—to update our records. Scholar submissions are vetted through our internal Curatorial Board.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ERA -->
+    <section id="eraView" class="hidden min-h-screen">
+        <div class="pt-12 md:pt-20 px-6 text-center">
+            <button onclick="showHome()" class="text-[--gold] text-xs uppercase tracking-widest mb-8 border-b border-[--gold] pb-1 inline-block">← Back to Gallery</button>
+            <h1 id="eraTitle" class="text-4xl md:text-8xl gold-text moralana-font mb-4"></h1>
+            <p id="eraSubtitle" class="text-stone-400 italic text-xl md:text-2xl mb-12"></p>
+        </div>
+        <div id="contentArea" class="max-w-7xl mx-auto px-4 md:px-10 pb-24"></div>
+    </section>
+
+    <script>
+        // DATA PRESERVED EXACTLY AS REQUESTED
+        const historicalData = {
+            "0": {
+                title: "1st Century", subtitle: "The Apostolic Era",
+                heroImg: "https://images.unsplash.com/photo-1541416573215-007f354f9d2d?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "9 AD", name: "Teutoburg Forest", desc: "Germanic tribes under Arminius annihilated three Roman legions. This halted Roman expansion into Germania and established the Rhine as the empire's permanent frontier, forever separating Germanic and Latin cultures." },
+                    { date: "33 AD", name: "Crucifixion of Jesus", desc: "The execution of Jesus of Nazareth under Pontius Pilate became the bedrock of Christianity. Initially a minor provincial event, it eventually transformed the Roman Empire and the entire trajectory of Western ethics and law." },
+                    { date: "43 AD", name: "Invasion of Britain", desc: "Emperor Claudius ordered the invasion of Britain, bringing the remote island into the Roman sphere. This introduced Roman infrastructure, law, and urban planning, leaving a cultural imprint still visible in modern British cities like London." },
+                    { date: "70 AD", name: "Destruction of Jerusalem", desc: "Roman forces under Titus destroyed the Second Temple in Jerusalem following a Jewish revolt. This initiated the long Diaspora of the Jewish people and marked a turning point in the separation of early Christianity from its Jewish roots." },
+                    { date: "79 AD", name: "Eruption of Vesuvius", desc: "The catastrophic eruption buried Pompeii and Herculaneum. While a tragedy, the preservation of these cities under ash provided a 'time capsule' for future historians to study Roman life, commerce, and art in exquisite detail." }
+                ],
+                wars: [{ name: "Roman-Parthian Wars", desc: "A series of conflicts over the control of Armenia and the Near East, setting the stage for centuries of rivalry between West and East." }],
+                achievements: ["Invention of the Codex (Book form)", "Perfecting of Pozzolana (Roman) Concrete", "Widespread use of the Arch in monumental architecture"]
+            },
+            "100": {
+                title: "2nd Century", subtitle: "The High Empire",
+                heroImg: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "106 AD", name: "Conquest of Dacia", desc: "Trajan's victory over the Dacians brought immense wealth in gold and silver to Rome. This expansion marked the Roman Empire's greatest territorial extent, funded massive public works, and is immortalized on Trajan's Column." },
+                    { date: "122 AD", name: "Hadrian's Wall", desc: "Construction of the 73-mile barrier in Britain signified a shift from expansion to defense. It represented the psychological and physical limit of the Roman world against the 'barbarian' tribes of the north." },
+                    { date: "132 AD", name: "Bar Kokhba Revolt", desc: "The final major Jewish-Roman war led to the total Romanization of Judea, renamed Syria Palaestina. Jerusalem was rebuilt as Aelia Capitolina, and Jews were forbidden from entering, finalizing their displacement." },
+                    { date: "165 AD", name: "Antonine Plague", desc: "A pandemic, likely smallpox or measles, brought back by troops from the East. It decimated the Roman population and military, significantly weakening the empire's economic and defensive capabilities." },
+                    { date: "180 AD", name: "Death of Marcus Aurelius", desc: "The passing of the last 'Good Emperor' ended the Pax Romana. His son Commodus took power, marking the beginning of a long decline characterized by political instability and erratic leadership." }
+                ],
+                wars: [{ name: "Dacian Wars", desc: "Trajan's campaign to secure the Danube frontier and claim the vast gold mines of the Transylvanian region." }],
+                achievements: ["Completion of the Pantheon", "Ptolemy's Almagest (Astronomy)", "Galen's medical advancements", "Roman Law codification"]
+            },
+            "400": {
+                title: "5th Century", subtitle: "The Fall of Rome",
+                heroImg: "https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "410 AD", name: "Sack of Rome", desc: "The Visigoths under Alaric plundered Rome, shocking the ancient world. It was the first time in 800 years the city fell, signaling that the heart of the empire was no longer safe from external threats." },
+                    { date: "431 AD", name: "Council of Ephesus", desc: "This ecumenical council defined the nature of Christ, leading to major theological divisions. It established Mary as the 'Theotokos' (God-bearer) and significantly shaped the orthodoxy of the medieval church." },
+                    { date: "451 AD", name: "Battle of the Catalaunian Plains", desc: "A coalition of Romans and Visigoths halted Attila the Hun's advance into Gaul. This 'Battle of Nations' preserved Western Christian civilization from total collapse under the Hunnish onslaught." },
+                    { date: "455 AD", name: "Vandal Sack of Rome", desc: "The Vandals from North Africa systematically looted Rome for two weeks. This event was so thorough that the term 'vandalism' was eventually coined to describe the senseless destruction of culture." },
+                    { date: "476 AD", name: "End of Western Rome", desc: "Odoacer deposed the last Western Emperor, Romulus Augustulus. This date is traditionally cited as the beginning of the Middle Ages, as centralized Roman power dissolved into Germanic kingdoms." }
+                ],
+                wars: [{ name: "Great Migrations (Völkerwanderung)", desc: "A century-long era of mass movement by Germanic and Steppe tribes into Roman territory, fundamentally altering the map of Europe." }],
+                achievements: ["Saint Jerome's Vulgate (Latin Bible)", "Augustine's 'City of God'", "Introduction of the stirrup in Western warfare"]
+            },
+            "700": {
+                title: "8th Century", subtitle: "Islamic Golden Age",
+                heroImg: "https://images.unsplash.com/photo-1536431311719-398b6704d4cc?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "711 AD", name: "Invasion of Spain", desc: "Umayyad forces crossed the Strait of Gibraltar and rapidly conquered the Visigothic Kingdom. This established 'Al-Andalus,' a multi-cultural center that would influence European science and philosophy for centuries." },
+                    { date: "732 AD", name: "Battle of Tours", desc: "Charles Martel's Frankish army defeated the Umayyad forces in France. This victory is credited with halting the northward expansion of Islam and consolidating the power of the Carolingian dynasty." },
+                    { date: "750 AD", name: "Abbasid Revolution", desc: "The Umayyads were overthrown by the Abbasids, who moved the Islamic capital to Baghdad. This transition marked the start of a Golden Age, prioritizing trade, scholarship, and universalism over Arab-centrism." },
+                    { date: "751 AD", name: "Battle of Talas", desc: "Abbasid forces defeated the Chinese Tang Dynasty in Central Asia. A key outcome was the capture of Chinese papermakers, which introduced paper technology to the Islamic world and eventually to Europe." },
+                    { date: "793 AD", name: "Lindisfarne Raid", desc: "The first major Viking attack on an English monastery signaled the beginning of the Viking Age. This era of maritime expansion would terrorize Europe while opening new trade routes from the Atlantic to the Caspian." }
+                ],
+                wars: [{ name: "Byzantine–Arab Wars", desc: "Continuous naval and land warfare over the Levant and Anatolia, which forced the Byzantines to adopt the 'Theme' system of defense." }],
+                achievements: ["Invention of Modern Algebra", "Development of the Astrolabe", "Introduction of papermaking to the West", "Advancements in optics and medicine"]
+            },
+            "1000": {
+                title: "11th Century", subtitle: "Medieval Resurgence",
+                heroImg: "https://images.unsplash.com/photo-1508914127305-fa5114b81b3f?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "1016 AD", name: "Cnut the Great", desc: "The Viking king Cnut conquered England, forming the North Sea Empire. This brief union connected England, Denmark, and Norway, deeply influencing the English law and maritime traditions." },
+                    { date: "1054 AD", name: "The Great Schism", desc: "The formal split between the Catholic West and Orthodox East. Rooted in theological and political disputes, this divide created a lasting cultural boundary between Western and Eastern Europe." },
+                    { date: "1066 AD", name: "Battle of Hastings", desc: "William the Conqueror led the Norman invasion of England. This event changed the English language, introduced Norman feudalism, and tied the island's fate to continental France for five centuries." },
+                    { date: "1088 AD", name: "University of Bologna", desc: "The founding of the first university in the Western world. This signaled a shift toward organized higher education and the professionalization of law, medicine, and theology." },
+                    { date: "1095 AD", name: "Council of Clermont", desc: "Pope Urban II's call for the First Crusade triggered a centuries-long conflict in the Holy Land. It mobilized European knighthood and increased the power of the papacy across the continent." }
+                ],
+                wars: [{ name: "The First Crusade", desc: "A massive military expedition of Western Christians to reclaim Jerusalem, resulting in the establishment of the Crusader States." }],
+                achievements: ["Rise of Romanesque Architecture", "Invention of the Heavy Plow", "Founding of Universities", "Codification of Canon Law"]
+            },
+            "1400": {
+                title: "15th Century", subtitle: "Renaissance Awakening",
+                heroImg: "https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "1415 AD", name: "Battle of Agincourt", desc: "English archers defeated a much larger French force during the Hundred Years' War. This battle showcased the dominance of the longbow and the beginning of the end for traditional knightly warfare." },
+                    { date: "1440 AD", name: "The Printing Press", desc: "Johannes Gutenberg invented movable type printing. This was perhaps the most influential event of the millennium, enabling the mass distribution of knowledge and sparking the Reformation." },
+                    { date: "1453 AD", name: "Fall of Constantinople", desc: "The Ottoman Empire captured the Byzantine capital, ending the Roman Empire once and for all. Fleeing scholars brought Greek texts to Italy, fueling the fire of the Renaissance." },
+                    { date: "1492 AD", name: "Columbus in America", desc: "Christopher Columbus reached the Bahamas, beginning the permanent contact between hemispheres. This initiated the 'Columbian Exchange' of crops, animals, and diseases across the Atlantic." },
+                    { date: "1494 AD", name: "Treaty of Tordesillas", desc: "Spain and Portugal divided the newly 'discovered' lands outside Europe. This arbitrary line shaped the colonial boundaries of Brazil and the rest of Latin America for centuries." }
+                ],
+                wars: [{ name: "The Hundred Years' War", desc: "The final phase of the long conflict between England and France, which forged strong national identities for both nations." }],
+                achievements: ["Linear Perspective in Art", "The Printing Press", "Double-entry Bookkeeping", "Advanced Marine Navigation (Caravels)"]
+            },
+            "1500": {
+                title: "16th Century", subtitle: "Age of Discovery",
+                heroImg: "https://images.unsplash.com/photo-1599423951556-91b656403061?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "1517 AD", name: "Protestant Reformation", desc: "Martin Luther's 95 Theses challenged Catholic authority. This led to a permanent religious schism in Europe and decades of social and political upheaval known as the Wars of Religion." },
+                    { date: "1521 AD", name: "Fall of Tenochtitlan", desc: "Hernán Cortés and indigenous allies conquered the Aztec Empire. This victory established the core of New Spain and brought vast quantities of silver and gold into the global economy." },
+                    { date: "1522 AD", name: "First Circumnavigation", desc: "The Magellan-Elcano expedition completed the first trip around the world. This proved the Earth's scale and demonstrated that the oceans were a single, interconnected body of water." },
+                    { date: "1543 AD", name: "Heliocentric Theory", desc: "Copernicus published 'On the Revolutions of the Heavenly Spheres,' suggesting the Earth orbits the Sun. This was the foundational moment of the Scientific Revolution, challenging the biblical worldview." },
+                    { date: "1588 AD", name: "The Spanish Armada", desc: "England's defeat of the massive Spanish invasion fleet signaled the decline of Spanish hegemony and the rise of English naval power as a dominant force in world affairs." }
+                ],
+                wars: [{ name: "The Italian Wars", desc: "A series of conflicts involving France, the Holy Roman Empire, and Spain over control of the Italian city-states, advancing modern diplomacy." }],
+                achievements: ["Heliocentric Model", "Mercator Map Projection", "Introduction of Chocolate and Potatoes to Europe", "Gregorian Calendar"]
+            },
+            "1600": {
+                title: "17th Century", subtitle: "Scientific Revolution",
+                heroImg: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "1602 AD", name: "Dutch East India Co.", desc: "The VOC became the world's first multinational corporation and the first to issue stock. This pioneered modern capitalism and funded the Dutch Golden Age of art and science." },
+                    { date: "1610 AD", name: "Starry Messenger", desc: "Galileo published his telescopic observations of Jupiter's moons. This empirical evidence supported the heliocentric model and led to his famous conflict with the Roman Inquisition." },
+                    { date: "1618 AD", name: "Defenestration of Prague", desc: "The start of the Thirty Years' War, which decimated Central Europe. It began as a religious conflict but evolved into a struggle for the balance of power on the continent." },
+                    { date: "1648 AD", name: "Peace of Westphalia", desc: "The treaties ending the Thirty Years' War established the concept of state sovereignty. This 'Westphalian system' remains the basis of modern international relations and national borders." },
+                    { date: "1687 AD", name: "Newton's Principia", desc: "Isaac Newton formulated the laws of motion and universal gravitation. This unified the physics of the heavens and the earth, providing the framework for all modern engineering and physics." }
+                ],
+                wars: [{ name: "The Thirty Years' War", desc: "One of the most destructive conflicts in European history, it resulted in the death of up to 40% of the German population and reshaped the map of Europe." }],
+                achievements: ["Invention of the Telescope and Microscope", "Discovery of the Circulation of Blood", "Logarithms", "Barometer and Thermometer"]
+            },
+            "1700": {
+                title: "18th Century", subtitle: "Enlightenment & Revolt",
+                heroImg: "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "1712 AD", name: "Newcomen Steam Engine", desc: "The first practical steam engine was used to pump water from mines. This early machine laid the groundwork for James Watt's later improvements and the Industrial Revolution." },
+                    { date: "1756 AD", name: "Seven Years' War", desc: "Often called the first global war, it was fought across five continents. Britain's victory established it as the world's dominant colonial and maritime power over France." },
+                    { date: "1776 AD", name: "Declaration of Independence", desc: "Thirteen American colonies declared independence from Britain. Based on Enlightenment ideals, this act founded a new republic that would eventually become a global superpower." },
+                    { date: "1789 AD", name: "The French Revolution", desc: "The fall of the Bastille sparked a radical upheaval that dismantled the monarchy and feudalism. It introduced the 'Declaration of the Rights of Man,' setting the stage for modern democracy." },
+                    { date: "1796 AD", name: "Smallpox Vaccine", desc: "Edward Jenner performed the first successful vaccination. This medical breakthrough was the first step toward eradicating a disease that had killed millions over millennia." }
+                ],
+                wars: [{ name: "The Napoleonic Wars", desc: "A series of major conflicts pitting the French Empire under Napoleon against an array of European powers, spreading revolutionary ideas across the continent." }],
+                achievements: ["The Steam Engine", "The Encyclopedia (Diderot)", "Hot Air Balloon Flight", "Chronometer for determining Longitude"]
+            },
+            "1800": {
+                title: "19th Century", subtitle: "Industrial Pivot",
+                heroImg: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "1815 AD", name: "Battle of Waterloo", desc: "Napoleon's final defeat ended over two decades of European warfare. It ushered in the 'Concert of Europe,' a period of relative stability managed by the major powers of the time." },
+                    { date: "1837 AD", name: "The Telegraph", desc: "Morse and Cooke/Wheatstone pioneered electrical communication. This allowed information to travel faster than a horse for the first time, effectively shrinking the world." },
+                    { date: "1859 AD", name: "Origin of Species", desc: "Charles Darwin's theory of evolution by natural selection revolutionized biology. It challenged traditional religious views on creation and provided a scientific basis for understanding life's diversity." },
+                    { date: "1861 AD", name: "American Civil War", desc: "The bloodiest conflict in US history ended slavery and preserved the Union. It also showcased the devastating power of industrial-era weaponry and total mobilization." },
+                    { date: "1885 AD", name: "The Berlin Conference", desc: "European powers partitioned Africa into colonial territories. This 'Scramble for Africa' occurred without African input, creating borders and tensions that persist to this day." }
+                ],
+                wars: [{ name: "Crimean War", desc: "The first 'modern' war featuring tactical use of railroads and the telegraph, while also marking the decline of the Ottoman Empire." }],
+                achievements: ["The Light Bulb", "The Telephone", "Germ Theory of Disease", "Steel Bessemer Process", "Photography"]
+            },
+            "1900": {
+                title: "20th Century", subtitle: "Modern Crucible",
+                heroImg: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "1914 AD", name: "WWI Outbreak", desc: "The assassination of Archduke Franz Ferdinand triggered the first global industrial war. It led to the collapse of four empires and fundamentally redrew the maps of Europe and the Middle East." },
+                    { date: "1928 AD", name: "Penicillin Discovered", desc: "Alexander Fleming's accidental discovery of the first antibiotic saved millions of lives. It transformed medicine, making previously fatal infections easily treatable and extending human life expectancy." },
+                    { date: "1945 AD", name: "Hiroshima & Nagasaki", desc: "The first and only use of atomic weapons in war. This ended WWII but initiated the nuclear age and the Cold War, bringing humanity to the brink of self-annihilation." },
+                    { date: "1969 AD", name: "Moon Landing", desc: "Neil Armstrong and Buzz Aldrin became the first humans to step onto another celestial body. This achievement demonstrated the pinnacle of human engineering and national ambition." },
+                    { date: "1989 AD", name: "Berlin Wall Falls", desc: "The collapse of the wall symbolized the end of the Cold War and the failure of Soviet-style communism. It led to the reunification of Germany and a new era of global liberal democracy." }
+                ],
+                wars: [{ name: "The Second World War", desc: "The most widespread and lethal conflict in history, involving the mobilization of over 100 million people and resulting in 70-85 million fatalities." }],
+                achievements: ["The Computer and Internet", "Discovery of DNA Structure", "Nuclear Power", "Aviation and Jet Engines", "Transistors"]
+            },
+            "2000": {
+                title: "21st Century", subtitle: "Digital Frontier",
+                heroImg: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+                events: [
+                    { date: "2001 AD", name: "September 11 Attacks", desc: "Terrorist attacks on the US reshaped global security and foreign policy. This led to the 'War on Terror,' invasions of Afghanistan and Iraq, and increased domestic surveillance worldwide." },
+                    { date: "2007 AD", name: "The iPhone", desc: "The launch of the first modern smartphone triggered the mobile revolution. It changed how we work, shop, socialize, and consume information, creating a constantly connected global society." },
+                    { date: "2012 AD", name: "Higgs Boson Found", desc: "CERN confirmed the existence of the 'God Particle,' validating the Standard Model of physics. This discovery provided a deeper understanding of why objects in the universe have mass." },
+                    { date: "2020 AD", name: "COVID-19 Pandemic", desc: "A global health crisis led to unprecedented lockdowns and economic disruption. It accelerated the adoption of remote work and showcased the power of rapid mRNA vaccine development." },
+                    { date: "2023 AD", name: "Generative AI", desc: "The explosion of Large Language Models like GPT-4 brought artificial intelligence into the mainstream. This signaled a major shift in how humans interact with machines and create content." }
+                ],
+                wars: [{ name: "Hybrid Warfare", desc: "A new era of conflict blending conventional military force with cyberattacks, disinformation campaigns, and economic pressure, seen in modern geopolitical flashpoints." }],
+                achievements: ["CRISPR Gene Editing", "Private Spaceflight", "Massive Commercialization of AI", "Renewable Energy Pivot", "Quantum Computing prototypes"]
+            }
+        };
+
+        const centuries = [
+            { id: "0", name: "1st Century", sub: "Origins", img: "https://images.unsplash.com/photo-1541416573215-007f354f9d2d?auto=format&fit=crop&w=1200&q=80", tag: "Roman Era" },
+            { id: "100", name: "2nd Century", sub: "Imperial", img: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1200&q=80", tag: "High Rome" },
+            { id: "400", name: "5th Century", sub: "Collapse", img: "https://images.unsplash.com/photo-1533154683836-84ea7a0bc310?auto=format&fit=crop&w=1200&q=80", tag: "Migration" },
+            { id: "700", name: "8th Century", sub: "Wisdom", img: "https://images.unsplash.com/photo-1536431311719-398b6704d4cc?auto=format&fit=crop&w=1200&q=80", tag: "Caliphate" },
+            { id: "1000", name: "11th Century", sub: "Faith", img: "https://images.unsplash.com/photo-1508914127305-fa5114b81b3f?auto=format&fit=crop&w=1200&q=80", tag: "Medieval" },
+            { id: "1400", name: "15th Century", sub: "Art", img: "https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=1200&q=80", tag: "Renaissance" },
+            { id: "1500", name: "16th Century", sub: "Ocean", img: "https://images.unsplash.com/photo-1599423951556-91b656403061?auto=format&fit=crop&w=1200&q=80", tag: "Discovery" },
+            { id: "1600", name: "17th Century", sub: "Reason", img: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1200&q=80", tag: "Science" },
+            { id: "1700", name: "18th Century", sub: "Liberty", img: "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1200&q=80", tag: "Enlightenment" },
+            { id: "1800", name: "19th Century", sub: "Steel", img: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80", tag: "Industrial" },
+            { id: "1900", name: "20th Century", sub: "Atomic", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80", tag: "Modern" },
+            { id: "2000", name: "21st Century", sub: "Virtual", img: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80", tag: "Digital" }
+        ];
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+        }
+
+        function toggleFaq(btn) {
+            const item = btn.parentElement;
+            item.classList.toggle('active');
+        }
+
+        function toggleEvent(id) {
+            const el = document.getElementById(`desc-${id}`);
+            const btn = document.getElementById(`btn-${id}`);
+            el.classList.toggle('active');
+            btn.innerText = el.classList.contains('active') ? "Close Archive" : "Expand Records";
+        }
+
+        function showHome() {
+            document.getElementById('homeView').classList.remove('hidden');
+            document.getElementById('eraView').classList.add('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function switchEra(id) {
+            const data = historicalData[id];
+            if(!data) return;
+            document.getElementById('homeView').classList.add('hidden');
+            const view = document.getElementById('eraView');
+            view.classList.remove('hidden');
+            window.scrollTo(0,0);
+
+            document.getElementById('eraTitle').innerText = data.title;
+            document.getElementById('eraSubtitle').innerText = data.subtitle;
+
+            const content = document.getElementById('contentArea');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 mt-12">
+                    <div class="lg:col-span-8">
+                        <img src="${data.heroImg}" class="w-full h-[300px] md:h-[500px] object-cover mb-12 rounded border border-white/5 shadow-2xl">
+                        <div class="golden-box-line"></div>
+                        <h3 class="text-2xl gold-text mb-8 moralana-font border-b border-stone-800 pb-2">The Timeline</h3>
+                        <div class="timeline-container">
+                            ${data.events.map((e, idx) => `
+                                <div class="timeline-item mb-16 relative">
+                                    <span class="text-[--gold] font-bold text-xs block mb-2 tracking-[0.2em]">${e.date}</span>
+                                    <h4 class="text-2xl font-serif mb-4">${e.name}</h4>
+                                    <p id="desc-${idx}" class="expand-content text-stone-400 text-base md:text-lg leading-relaxed">${e.desc}</p>
+                                    <div id="btn-${idx}" class="read-more-btn" onclick="toggleEvent(${idx})">Expand Records</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4">
+                        <div class="lg:sticky lg:top-32 space-y-12">
+                            <section>
+                                <h3 class="text-xl gold-text mb-6 moralana-font border-b border-stone-800 pb-2">The Crucible</h3>
+                                ${data.wars.map(w => w ? `
+                                    <div class="p-6 bg-white/5 border-l-2 border-[--gold] mb-4">
+                                        <h4 class="text-lg font-bold mb-2 gold-text">${w.name}</h4>
+                                        <p class="text-stone-400 text-sm leading-relaxed">${w.desc}</p>
+                                    </div>
+                                ` : '').join('')}
+                            </section>
+                            <section>
+                                <h3 class="text-xl gold-text mb-6 moralana-font border-b border-stone-800 pb-2">Achievements</h3>
+                                <div class="space-y-4">
+                                    ${data.achievements.map(a => `
+                                        <div class="flex items-start space-x-3 text-stone-300">
+                                            <span class="text-[--gold] mt-1">✦</span>
+                                            <span class="text-sm italic">${a}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.onload = () => {
+            const grid = document.getElementById('portalGrid');
+            grid.innerHTML = centuries.map(c => `
+                <div class="era-card" onclick="switchEra('${c.id}')">
+                    <img src="${c.img}" onerror="this.src='https://images.unsplash.com/photo-1448380611387-414739502758?auto=format&fit=crop&w=1200&q=80'">
+                    <div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center p-6 text-center">
+                        <h2 class="text-3xl gold-text moralana-font">${c.name}</h2>
+                        <span class="mt-4 text-[10px] tracking-[0.3em] text-white/50 border-t border-[--gold]/30 pt-4 uppercase">${c.tag}</span>
+                    </div>
+                </div>
+            `).join('');
+        };
+    </script>
+</body>
+</html>
